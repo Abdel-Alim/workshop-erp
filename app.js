@@ -229,6 +229,7 @@
       <div class="userpick">
         ${users.map(u => `<button class="${u.id === picked ? 'on' : ''}" data-act="pickuser" data-id="${u.id}">${esc(u.name)}<div class="tiny">${u.role === 'manager' ? 'مدير' : 'استقبال'}</div></button>`).join('')}
       </div>
+      ${DB.settings.demo ? `<button class="btn btn-primary btn-block" data-act="quicklogin" style="margin-bottom:12px">دخول سريع كمدير</button>` : ''}
       <div class="pinrow">${[0, 1, 2, 3].map(i => `<div class="pindot ${tmp.pin.length > i ? 'f' : ''}">${tmp.pin.length > i ? '•' : ''}</div>`).join('')}</div>
       <div class="keypad">
         ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button data-act="pin" data-d="${d}">${d}</button>`).join('')}
@@ -962,6 +963,11 @@
       case 'moremenu': moreMenu(); break;
       case 'logout': S = null; sessionStorage.removeItem('erp_sess'); tmp = {}; render(); break;
       case 'pickuser': tmp.loginUser = id; tmp.pin = ''; render(); break;
+      case 'quicklogin': {
+        const m = DB.users.find(u => u.role === 'manager') || DB.users[0];
+        S = m; sessionStorage.setItem('erp_sess', m.id); tmp.pin = ''; go('dash'); toast('أهلاً ' + m.name);
+        break;
+      }
       case 'pin': {
         const d = el.dataset.d;
         if (d === 'del') tmp.pin = (tmp.pin || '').slice(0, -1);
